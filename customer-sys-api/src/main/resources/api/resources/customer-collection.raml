@@ -1,0 +1,21 @@
+#%RAML 1.0 ResourceType
+get:
+  description: Retrieve the customer that matches the supplied customer ID.
+  is:
+    - !include ../traits/client-request-id.raml
+    - !include ../errors/error-responses.raml
+  queryParameters:
+    customerId:
+      displayName: Customer ID
+      description: Unique identifier of the customer to retrieve.
+      type: string
+      minLength: 1
+      required: true
+      example: C123456
+  responses:
+    200:
+      description: Customer retrieved successfully.
+      body:
+        application/json:
+          type: !include ../datatypes/customer.raml
+          example: !include ../examples/customer.json

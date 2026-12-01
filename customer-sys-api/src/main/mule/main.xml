@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns="http://www.mulesoft.org/schema/mule/core"
+      xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+      xmlns:http="http://www.mulesoft.org/schema/mule/http"
+      xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+      http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+      http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd">
+
+    <flow name="customer-sys-api-main">
+        <http:listener config-ref="customer-sys-api-http-listener-config"
+                       path="${http.listener.path}"
+                       doc:name="Customer API Listener">
+            <http:response statusCode="#[vars.httpStatus default 200]">
+                <http:body>#[payload]</http:body>
+            </http:response>
+            <http:error-response statusCode="#[vars.httpStatus default 500]">
+                <http:body>#[payload]</http:body>
+            </http:error-response>
+        </http:listener>
+        <apikit:router config-ref="customer-sys-api-apikit-config" />
+        <error-handler ref="global-error-handler" />
+    </flow>
+
+    <flow name="get:\customers:customer-sys-api-config">
+        <set-variable variableName="customerId" value="#[attributes.queryParams.customerId]" doc:name="Capture Customer ID" />
+        <flow-ref name="log-customer-request" />
+        <http:request config-ref="customer-backend-http-request-config"
+                      method="GET"
+                      path="${customer.backend.path}"
+                      doc:name="Get Customer XML">
+            <http:query-params><![CDATA[#[{ customerId: vars.customerId }]]]></http:query-params>
+            <http:response-validator>
+                <http:success-status-code-validator values="200..299" />
+            </http:response-validator>
+        </http:request>
+        <ee:transform doc:name="Map Customer XML to JSON">
+            <ee:message>
+                <ee:set-payload resource="dwl/customer-xml-to-json.dwl" />
+            </ee:message>
+        </ee:transform>
+        <logger level="INFO" message='#["Customer retrieved successfully customerId=" ++ vars.customerId ++ " correlationId=" ++ correlationId]' doc:name="Log Successful Retrieval" />
+        <error-handler ref="global-error-handler" />
+    </flow>
+</mule>
