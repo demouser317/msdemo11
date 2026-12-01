@@ -1,0 +1,21 @@
+#%RAML 1.0 Trait
+usage: Apply consistent client and server error responses to an operation.
+responses:
+  400:
+    description: The request is invalid or a required query parameter is missing.
+    body:
+      application/json:
+        type: Error
+        example: !include ../examples/error-400.json
+  404:
+    description: No customer matches the supplied customerId.
+    body:
+      application/json:
+        type: Error
+        example: !include ../examples/error-404.json
+  500:
+    description: An unexpected server error occurred.
+    body:
+      application/json:
+        type: Error
+        example: !include ../examples/error-500.json

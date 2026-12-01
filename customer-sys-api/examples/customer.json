@@ -1,0 +1,8 @@
+{
+  "customerId": "CUST-10001",
+  "firstName": "Ava",
+  "lastName": "Patel",
+  "email": "ava.patel@example.com",
+  "phone": "+1-555-0100",
+  "status": "active"
+}

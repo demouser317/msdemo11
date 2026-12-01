@@ -1,0 +1,4 @@
+{
+  "code": "CUSTOMER_NOT_FOUND",
+  "message": "No customer was found for the supplied customerId."
+}
