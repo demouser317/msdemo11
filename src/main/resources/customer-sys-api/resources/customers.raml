@@ -1,0 +1,19 @@
+#%RAML 1.0
+get:
+  displayName: Get customer by ID
+  description: Retrieves a single customer using the customerId query parameter.
+  is: [ standardErrors ]
+  queryParameters:
+    customerId:
+      type: string
+      required: true
+      minLength: 1
+      description: Unique identifier of the customer to retrieve.
+      example: CUST-10001
+  responses:
+    200:
+      description: Customer was found.
+      body:
+        application/json:
+          type: Customer
+          example: !include ../examples/customer.json

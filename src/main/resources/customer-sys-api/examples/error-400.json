@@ -1,0 +1,4 @@
+{
+  "code": "BAD_REQUEST",
+  "message": "The customerId query parameter is required and must not be empty."
+}

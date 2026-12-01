@@ -1,0 +1,33 @@
+#%RAML 1.0
+
+# Customer System API implementation for Mule 4.8.3+.
+# Runtime settings and external endpoint values are loaded from config-${mule.env}.yaml.
+<flow name="customer-sys-api-main">
+  <http:listener config-ref="Customer_HTTP_Listener_Config" path="/api/*">
+    <http:response statusCode="#[vars.httpStatus default 200]">
+      <http:headers>#[vars.responseHeaders default {}]</http:headers>
+    </http:response>
+    <http:error-response statusCode="#[vars.httpStatus default 500]">
+      <http:body>#[payload]</http:body>
+      <http:headers>#[vars.responseHeaders default {}]</http:headers>
+    </http:error-response>
+  </http:listener>
+  <apikit:router config-ref="Customer_System_API_Config" />
+  <error-handler ref="Global_Error_Handler" />
+</flow>
+
+<flow name="get:\customers:Customer_System_API_Config">
+  <set-variable variableName="customerId" value="#[attributes.queryParams.customerId]" />
+  <flow-ref name="log-customer-request" />
+  <http:request method="GET" config-ref="Customer_Backend_HTTP_Request_Config" path="${customer.backend.customerPath}">
+    <http:query-params><![CDATA[#[{ customerId: vars.customerId }]]]></http:query-params>
+    <http:headers><![CDATA[#[{'Accept': 'application/xml'}]]]></http:headers>
+  </http:request>
+  <ee:transform doc:name="Transform backend XML to customer JSON">
+    <ee:message>
+      <ee:set-payload resource="dwl/customer-from-xml.dwl" />
+    </ee:message>
+  </ee:transform>
+  <set-variable variableName="httpStatus" value="200" />
+  <logger level="INFO" message="#['Customer lookup completed for customerId=' ++ vars.customerId]" category="com.example.customersysapi" />
+</flow>

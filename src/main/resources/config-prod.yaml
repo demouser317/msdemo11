@@ -1,0 +1,10 @@
+customer:
+  backend:
+    protocol: HTTP
+    host: customer-backend.example.com
+    port: "80"
+    customerPath: /customers
+http:
+  listener:
+    host: 0.0.0.0
+    port: "8081"

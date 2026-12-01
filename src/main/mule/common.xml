@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns="http://www.mulesoft.org/schema/mule/core"
+      xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+      xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="
+        http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+        http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+  <sub-flow name="log-customer-request">
+    <logger level="INFO" message="#['Received customer lookup request; customerId=' ++ (vars.customerId default 'missing')]" category="com.example.customersysapi" />
+  </sub-flow>
+
+  <sub-flow name="build-standard-error-response">
+    <logger level="ERROR" message="#['Customer API failure: ' ++ (vars.errorCode default 'UNKNOWN') ++ ' - ' ++ (vars.errorMessage default 'Unexpected error')]" category="com.example.customersysapi" />
+    <ee:transform doc:name="Build standard error response">
+      <ee:message>
+        <ee:set-payload resource="dwl/error-response.dwl" />
+      </ee:message>
+    </ee:transform>
+  </sub-flow>
+</mule>
